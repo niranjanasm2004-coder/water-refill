@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supabase Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Supabase Connection Test</h1>
+    
+    <div class="test-section">
+        <h3>Step 1: Your Supabase Details</h3>
+        <p>
+            <label>Supabase URL: </label>
+            <input type="text" id="supabaseUrl" style="width: 400px;" value="https://qfrrrlycrwfvoohtrksw.supabase.co" readonly>
+        </p>
+        <p>
+            <label>API Key: </label>
+            <input type="text" id="apiKey" style="width: 400px;" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmcnJybHljcndmdm9vaHRya3N3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAxNzMwMjQsImV4cCI6MjA3NTc0OTAyNH0.uO2_qwsVs9XLsqTjDoGaypElq9g4syg5Qa575HtW7mg" readonly>
+        </p>
+        <button onclick="testConnection()">Test Connection</button>
+        <button onclick="debugConnection()">Debug Connection</button>
+    </div>
+
+    <div class="test-section">
+        <h3>Step 2: Test Results</h3>
+        <div id="results"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>Step 3: Load Sample Data</h3>
+        <button onclick="loadSampleData()">Load Sample Data</button>
+        <div id="sampleData"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>Step 4: Test All Tables (CORRECTED)</h3>
+        <button onclick="testAllTables()">Test All Tables</button>
+        <div id="tableResults"></div>
+    </div>
+
+    <script>
+        async function testConnection() {
+            const url = document.getElementById('supabaseUrl').value;
+            const key = document.getElementById('apiKey').value;
+            const resultsDiv = document.getElementById('results');
+            
+            resultsDiv.innerHTML = '<p>Testing connection...</p>';
+            
+            try {
+                // Test basic connection
+                console.log("Testing URL:", url);
+                const response = await fetch(`${url}/rest/v1/`, {
+                    headers: {
+                        "apikey": key,
+                        "Authorization": `Bearer ${key}`,
+                        "Content-Type": "application/json"
+                    }
+                });
+                
+                console.log("Response status:", response.status);
+                
+                if (response.ok) {
+                    resultsDiv.innerHTML = '<div class="success">✅ Connection successful!</div>';
+                } else {
+                    const errorText = await response.text();
+                    resultsDiv.innerHTML = `<div class="error">❌ Connection failed: ${response.status} ${response.statusText}<br>Error: ${errorText}</div>`;
+                }
+                
+            } catch (error) {
+                console.error("Connection error:", error);
+                resultsDiv.innerHTML = `<div class="error">❌ Error: ${error.message}<br>This might be a CORS issue or network problem.</div>`;
+            }
+        }
+        
+        async function debugConnection() {
+            const url = document.getElementById('supabaseUrl').value;
+            const key = document.getElementById('apiKey').value;
+            
+            console.log("=== DEBUG INFO ===");
+            console.log("URL:", url);
+            console.log("Key length:", key.length);
+            console.log("Key starts with:", key.substring(0, 10));
+            
+            try {
+                const response = await fetch(`${url}/rest/v1/users?select=*&limit=1`, {
+                    headers: {
+                        "apikey": key,
+                        "Authorization": `Bearer ${key}`,
+                        "Content-Type": "application/json"
+                    }
+                });
+                
+                console.log("Response:", response);
+                console.log("Status:", response.status);
+                console.log("Headers:", [...response.headers.entries()]);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log("Data:", data);
+                    document.getElementById('results').innerHTML = `<div class="success">✅ Debug successful! Check console for details.</div>`;
+                } else {
+                    const errorText = await response.text();
+                    console.log("Error text:", errorText);
+                    document.getElementById('results').innerHTML = `<div class="error">❌ Debug failed: ${response.status} - ${errorText}</div>`;
+                }
+            } catch (error) {
+                console.error("Debug error:", error);
+                document.getElementById('results').innerHTML = `<div class="error">❌ Debug error: ${error.message}</div>`;
+            }
+        }
+        
+        async function testAllTables() {
+            const url = document.getElementById('supabaseUrl').value;
+            const key = document.getElementById('apiKey').value;
+            const resultsDiv = document.getElementById('tableResults');
+            
+            resultsDiv.innerHTML = '<p>Testing all tables...</p>';
+            
+            // CORRECTED: Use lowercase table names
+            const tables = ['users', 'customer', 'orders', 'payments', 'inventory', 'delivery'];
+            let results = '';
+            
+            for (const table of tables) {
+                try {
+                    console.log(`Testing table: ${table}`);
+                    const response = await fetch(`${url}/rest/v1/${table}`, {
+                        headers: {
+                            "apikey": key,
+                            "Authorization": `Bearer ${key}`,
+                            "Content-Type": "application/json"
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        results += `<div class="success">✅ ${table}: ${data.length} records</div>`;
+                        console.log(`${table} data:`, data);
+                    } else {
+                        const errorText = await response.text();
+                        results += `<div class="error">❌ ${table}: Error ${response.status} - ${errorText}</div>`;
+                        console.error(`${table} error:`, errorText);
+                    }
+                } catch (error) {
+                    results += `<div class="error">❌ ${table}: ${error.message}</div>`;
+                    console.error(`${table} error:`, error);
+                }
+            }
+            
+            resultsDiv.innerHTML = results;
+        }
+        
+        async function loadSampleData() {
+            const url = document.getElementById('supabaseUrl').value;
+            const key = document.getElementById('apiKey').value;
+            const sampleDiv = document.getElementById('sampleData');
+            
+            sampleDiv.innerHTML = '<p>Loading sample data...</p>';
+            
+            try {
+                // CORRECTED: Use lowercase 'orders'
+                const ordersResponse = await fetch(`${url}/rest/v1/orders`, {
+                    headers: {
+                        "apikey": key,
+                        "Authorization": `Bearer ${key}`,
+                        "Content-Type": "application/json"
+                    }
+                });
+                
+                if (ordersResponse.ok) {
+                    const orders = await ordersResponse.json();
+                    sampleDiv.innerHTML = `
+                        <h4>Orders Found: ${orders.length}</h4>
+                        <pre>${JSON.stringify(orders, null, 2)}</pre>
+                    `;
+                } else {
+                    const errorText = await ordersResponse.text();
+                    sampleDiv.innerHTML = `<div class="error">Failed to load orders: ${ordersResponse.status} - ${errorText}</div>`;
+                }
+                
+            } catch (error) {
+                sampleDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

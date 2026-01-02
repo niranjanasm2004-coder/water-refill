@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dashboard</title>
+    <link rel="stylesheet" href="simple-styles.css">
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>Test Dashboard</h1>
+            <button onclick="testConnection()">Test Connection</button>
+            <button onclick="loadTestData()">Load Test Data</button>
+        </div>
+
+        <!-- Test Data Display -->
+        <div class="section">
+            <h2>Test Results</h2>
+            <div id="testResults" style="background: #f0f0f0; padding: 20px; margin: 10px 0;">
+                Click "Test Connection" to start
+            </div>
+        </div>
+
+        <!-- Order History -->
+        <div class="section">
+            <h2>Order History</h2>
+            <table id="orderHistoryTable">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Container</th>
+                        <th>Quantity</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="6" style="text-align: center;">No data loaded</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Payment History -->
+        <div class="section">
+            <h2>Payment History</h2>
+            <table id="paymentHistoryTable">
+                <thead>
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Order ID</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="6" style="text-align: center;">No data loaded</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://qfrrrlycrwfvoohtrksw.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmcnJybHljcndmdm9vaHRya3N3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAxNzMwMjQsImV4cCI6MjA3NTc0OTAyNH0.uO2_qwsVs9XLsqTjDoGaypElq9g4syg5Qa575HtW7mg";
+
+        async function testConnection() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<p>Testing connection...</p>';
+            
+            try {
+                // Test 1: Basic connection
+                resultsDiv.innerHTML += '<p>✅ Testing basic connection...</p>';
+                
+                // Test 2: Fetch users
+                resultsDiv.innerHTML += '<p>✅ Testing Users table...</p>';
+                const usersResponse = await fetch(`${SUPABASE_URL}/rest/v1/Users`, {
+                    headers: {
+                        "apikey": SUPABASE_KEY,
+                        "Authorization": `Bearer ${SUPABASE_KEY}`,
+                        "Content-Type": "application/json"
+                    }
+                });
+                
+                if (usersResponse.ok) {
+                    const users = await usersResponse.json();
+                    resultsDiv.innerHTML += `<p>✅ Users table: Found ${users.length} users</p>`;
+                    console.log("Users:", users);
+                } else {
+                    resultsDiv.innerHTML += `<p>❌ Users table: Error ${usersResponse.status}</p>`;
+                }
+                
+                // Test 3: Fetch customers
+                resultsDiv.innerHTML += '<p>✅ Testing Customer table...</p>';
+                const customersResponse = await fetch(`${SUPABASE_URL}/rest/v1/Customer`, {
+                    headers: {
+                        "apikey": SUPABASE_KEY,
+                        "Authorization": `Bearer ${SUPABASE_KEY}`,
+                        "Content-Type": "application/json"
+                    }
+                });
+                
+                if (customersResponse.ok) {
+                    const customers = await customersResponse.json();
+                    resultsDiv.innerHTML += `<p>✅ Customer table: Found ${customers.length} customers</p>`;
+                    console.log("Customers:", customers);
+                } else {
+                    resultsDiv.innerHTML += `<p>❌ Customer table: Error ${customersResponse.status}</p>`;
+                }
+                
+                // Test 4: Fetch orders
+                resultsDiv.innerHTML += '<p>✅ Testing Orders table...</p>';
+                const ordersResponse = await fetch(`${SUPABASE_URL}/rest/v1/Orders`, {
+                    headers: {
+                        "apikey": SUPABASE_KEY,
+                        "Authorization": `Bearer ${SUPABASE_KEY}`,
+                        "Content-Type": "application/json"
+                    }
+                });
+                
+                if (ordersResponse.ok) {
+                    const orders = await ordersResponse.json();
+                    resultsDiv.innerHTML += `<p>✅ Orders table: Found ${orders.length} orders</p>`;
+                    console.log("Orders:", orders);
+                } else {
+                    resultsDiv.innerHTML += `<p>❌ Orders table: Error ${ordersResponse.status}</p>`;
+                }
+                
+                // Test 5: Fetch payments
+                resultsDiv.innerHTML += '<p>✅ Testing Payments table...</p>';
+                const paymentsResponse = await fetch(`${SUPABASE_URL}/rest/v1/Payments`, {
+                    headers: {
+                        "apikey": SUPABASE_KEY,
+                        "Authorization": `Bearer ${SUPABASE_KEY}`,
+                        "Content-Type": "application/json"
+                    }
+                });
+                
+                if (paymentsResponse.ok) {
+                    const payments = await paymentsResponse.json();
+                    resultsDiv.innerHTML += `<p>✅ Payments table: Found ${payments.length} payments</p>`;
+                    console.log("Payments:", payments);
+                } else {
+                    resultsDiv.innerHTML += `<p>❌ Payments table: Error ${paymentsResponse.status}</p>`;
+                }
+                
+                resultsDiv.innerHTML += '<p><strong>✅ All tests completed! Check console for detailed data.</strong></p>';
+                
+            } catch (error) {
+                resultsDiv.innerHTML += `<p>❌ Error: ${error.message}</p>`;
+                console.error("Test error:", error);
+            }
+        }
+
+        async function loadTestData() {
+            try {
+                // Load all data
+                const [customers, orders, payments] = await Promise.all([
+                    fetch(`${SUPABASE_URL}/rest/v1/Customer`, {
+                        headers: {
+                            "apikey": SUPABASE_KEY,
+                            "Authorization": `Bearer ${SUPABASE_KEY}`,
+                            "Content-Type": "application/json"
+                        }
+                    }).then(r => r.json()),
+                    fetch(`${SUPABASE_URL}/rest/v1/Orders`, {
+                        headers: {
+                            "apikey": SUPABASE_KEY,
+                            "Authorization": `Bearer ${SUPABASE_KEY}`,
+                            "Content-Type": "application/json"
+                        }
+                    }).then(r => r.json()),
+                    fetch(`${SUPABASE_URL}/rest/v1/Payments`, {
+                        headers: {
+                            "apikey": SUPABASE_KEY,
+                            "Authorization": `Bearer ${SUPABASE_KEY}`,
+                            "Content-Type": "application/json"
+                        }
+                    }).then(r => r.json())
+                ]);
+
+                console.log("Loaded data:", { customers, orders, payments });
+
+                // Update order history
+                const orderTbody = document.querySelector('#orderHistoryTable tbody');
+                orderTbody.innerHTML = '';
+                
+                if (orders.length === 0) {
+                    orderTbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No orders found</td></tr>';
+                } else {
+                    orders.forEach(order => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>ORD${order.order_id.toString().padStart(3, '0')}</td>
+                            <td>${order.container_size}L</td>
+                            <td>${order.quantity}</td>
+                            <td>₹${order.total_amount}</td>
+                            <td><span class="status-${order.status}">${order.status}</span></td>
+                            <td>${order.order_date}</td>
+                        `;
+                        orderTbody.appendChild(row);
+                    });
+                }
+
+                // Update payment history
+                const paymentTbody = document.querySelector('#paymentHistoryTable tbody');
+                paymentTbody.innerHTML = '';
+                
+                if (payments.length === 0) {
+                    paymentTbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No payments found</td></tr>';
+                } else {
+                    payments.forEach(payment => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>PAY${payment.payment_id.toString().padStart(3, '0')}</td>
+                            <td>ORD${payment.order_id.toString().padStart(3, '0')}</td>
+                            <td>₹${payment.amount}</td>
+                            <td>${payment.payment_method}</td>
+                            <td><span class="status-${payment.payment_status}">${payment.payment_status}</span></td>
+                            <td>${new Date(payment.payment_date).toLocaleDateString()}</td>
+                        `;
+                        paymentTbody.appendChild(row);
+                    });
+                }
+
+                document.getElementById('testResults').innerHTML = `
+                    <p><strong>✅ Data loaded successfully!</strong></p>
+                    <p>Customers: ${customers.length}</p>
+                    <p>Orders: ${orders.length}</p>
+                    <p>Payments: ${payments.length}</p>
+                `;
+
+            } catch (error) {
+                console.error("Error loading data:", error);
+                document.getElementById('testResults').innerHTML = `<p>❌ Error loading data: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
